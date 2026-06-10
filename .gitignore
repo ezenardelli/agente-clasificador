@@ -1,8 +1,22 @@
+# Python
 .env
 __pycache__/
 *.pyc
 .venv/
 faiss_index/
 *.egg-info/
+
+# Node / Next.js
+node_modules/
+.next/
 dist/
 build/
+.turbo/
+*.tsbuildinfo
+
+# pnpm
+pnpm-debug.log*
+
+# Misc
+.DS_Store
+*.log

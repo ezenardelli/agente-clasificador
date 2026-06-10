@@ -1,11 +1,13 @@
 services:
-  agent:
-    build: .
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
     ports:
       - "${APP_PORT:-8000}:8000"
-    env_file: .env
+    env_file: ./apps/api/.env
     volumes:
-      - ./src:/app/src
+      - ./apps/api/src:/app/src
     environment:
       - PYTHONUNBUFFERED=1
     restart: unless-stopped
@@ -15,3 +17,34 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
+    networks:
+      - agentes-net
+
+  dashboard:
+    build:
+      context: ./apps/dashboard
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://api:8000
+    depends_on:
+      - api
+    networks:
+      - agentes-net
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api
+      - dashboard
+    networks:
+      - agentes-net
+
+networks:
+  agentes-net:
+    driver: bridge
